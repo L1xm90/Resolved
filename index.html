@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resolved Studio — Product Design Consultancy, Gold Coast</title>
+  <meta name="description" content="Resolved Studio is a premium Industrial Design and Product Development consultancy based on the Gold Coast, Australia. Led by Giles Wilson." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =============================================
+       DESIGN TOKENS
+    ============================================= */
+    :root {
+      --bg-primary:    #0D0D0D;
+      --bg-secondary:  #141414;
+      --surface:       #1C1C1C;
+      --accent:        #C8A96E;
+      --accent-subtle: #8B7355;
+      --text-primary:  #F0EDE8;
+      --text-secondary:#8A8680;
+      --text-muted:    #4A4845;
+      --border:        #2A2A2A;
+
+      --font-display: 'Cormorant Garamond', serif;
+      --font-mono:    'DM Mono', monospace;
+      --font-ui:      'DM Sans', sans-serif;
+
+      --transition-slow: 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+      --transition-med:  0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      --transition-fast: 0.2s ease;
+    }
+
+    /* =============================================
+       RESET & BASE
+    ============================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    button { cursor: none; }
+
+    /* =============================================
+       CUSTOM CURSOR
+    ============================================= */
+    #cursor-dot {
+      position: fixed;
+      top: 0; left: 0;
+      width: 10px; height: 10px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.08s ease, width 0.2s ease, height 0.2s ease, opacity 0.2s ease;
+      mix-blend-mode: normal;
+    }
+    #cursor-ring {
+      position: fixed;
+      top: 0; left: 0;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(200,169,110,0.4);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.18s ease, width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
+    }
+    body:has(a:hover) #cursor-dot,
+    body:has(button:hover) #cursor-dot { width: 16px; height: 16px; }
+    body:has(a:hover) #cursor-ring,
+    body:has(button:hover) #cursor-ring { width: 52px; height: 52px; opacity: 0.6; }
+
+    /* =============================================
+       SCROLL ANIMATIONS
+    ============================================= */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =============================================
+       NAVIGATION
+    ============================================= */
+    #nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 0 48px;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-primary);
+      transition: background var(--transition-med), backdrop-filter var(--transition-med);
+    }
+    #nav.scrolled {
+      background: rgba(13,13,13,0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .nav-logo {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      line-height: 1;
+    }
+    .nav-logo .wordmark {
+      font-family: var(--font-display);
+      font-weight: 300;
+      font-size: 22px;
+      letter-spacing: 0.18em;
+      color: var(--text-primary);
+    }
+    .nav-logo .sub {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.22em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 40px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      position: relative;
+      transition: color var(--transition-fast);
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0;
+      width: 0; height: 1px;
+      background: var(--accent);
+      transition: width var(--transition-med);
+    }
+    .nav-links a:hover { color: var(--text-primary); }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* Hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      padding: 4px;
+    }
+    .hamburger span {
+      display: block;
+      width: 24px; height: 1px;
+      background: var(--text-primary);
+      transition: transform var(--transition-med), opacity var(--transition-fast);
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+    /* Mobile nav overlay */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--bg-primary);
+      z-index: 999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 40px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition-med);
+    }
+    .mobile-nav.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .mobile-nav a {
+      font-family: var(--font-display);
+      font-size: 42px;
+      font-weight: 300;
+      letter-spacing: 0.06em;
+      color: var(--text-primary);
+      transition: color var(--transition-fast);
+    }
+    .mobile-nav a:hover { color: var(--accent); }
+
+    /* =============================================
+       HERO SECTION
+    ============================================= */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 120px 48px 80px;
+      overflow: hidden;
+    }
+
+    /* Animated canvas background */
+    #hero-canvas {
+      position: absolute;
+      inset: 0;
+      opacity: 0.18;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 3;
+      max-width: 900px;
+    }
+
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      display: block;
+      width: 32px; height: 1px;
+      background: var(--accent);
+    }
+
+    .hero-headline {
+      font-family: var(--font-display);
+      font-size: clamp(64px, 9vw, 112px);
+      font-weight: 300;
+      line-height: 1.0;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      margin-bottom: 32px;
+    }
+    .hero-headline em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero-sub {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.22em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      margin-bottom: 52px;
+    }
+
+    .hero-ctas {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn-outline {
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 14px 32px;
+      border: 1px solid var(--text-muted);
+      color: var(--text-primary);
+      background: transparent;
+      transition: border-color var(--transition-fast), color var(--transition-fast), background var(--transition-fast);
+    }
+    .btn-outline:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-accent {
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 14px 32px;
+      border: 1px solid var(--accent);
+      color: var(--bg-primary);
+      background: var(--accent);
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .btn-accent:hover {
+      background: transparent;
+      color: var(--accent);
+    }
+
+    /* Ticker */
+    .ticker-wrap {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      overflow: hidden;
+      border-top: 1px solid var(--border);
+      padding: 14px 0;
+      background: var(--bg-secondary);
+      z-index: 3;
+    }
+    .ticker-track {
+      display: flex;
+      white-space: nowrap;
+      animation: ticker 28s linear infinite;
+    }
+    .ticker-item {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      padding: 0 36px;
+    }
+    .ticker-item span {
+      color: var(--accent);
+      margin: 0 8px;
+    }
+    @keyframes ticker {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* =============================================
+       SECTION COMMON
+    ============================================= */
+    section {
+      padding: 120px 48px;
+    }
+
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .section-label::before {
+      content: '';
+      display: block;
+      width: 24px; height: 1px;
+      background: var(--accent);
+    }
+
+    .section-headline {
+      font-family: var(--font-display);
+      font-size: clamp(42px, 5vw, 72px);
+      font-weight: 300;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      margin-bottom: 64px;
+    }
+
+    /* Grain overlay on hero */
+    #hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.5;
+    }
+
+    /* =============================================
+       SERVICES SECTION
+    ============================================= */
+    #services {
+      background: var(--bg-secondary);
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1px;
+      border: 1px solid var(--border);
+    }
+
+    .service-card {
+      position: relative;
+      padding: 32px 28px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      transition: background var(--transition-med);
+    }
+    .service-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0; height: 1px;
+      background: var(--accent);
+      transition: width var(--transition-slow);
+    }
+    .service-card:hover { background: var(--surface); }
+    .service-card:hover::before { width: 100%; }
+
+    .service-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.12em;
+      margin-bottom: 20px;
+    }
+
+    .service-name {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 400;
+      color: var(--text-primary);
+      line-height: 1.2;
+      margin-bottom: 14px;
+      transition: color var(--transition-fast);
+    }
+    .service-card:hover .service-name { color: var(--accent); }
+
+    .service-desc {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      letter-spacing: 0.02em;
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height var(--transition-slow), opacity var(--transition-med);
+      position: relative;
+    }
+    .service-desc::after {
+      content: '';
+      position: absolute;
+      bottom: -6px; left: 0;
+      width: 0; height: 1px;
+      background: var(--accent-subtle);
+      transition: width 0.5s ease 0.2s;
+    }
+    .service-card:hover .service-desc {
+      max-height: 80px;
+      opacity: 1;
+    }
+    .service-card:hover .service-desc::after { width: 100%; }
+
+    /* =============================================
+       PROCESS SECTION
+    ============================================= */
+    #process {
+      background: var(--bg-primary);
+      overflow: hidden;
+    }
+
+    .process-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      position: relative;
+      margin-top: 16px;
+    }
+
+    .process-line {
+      position: absolute;
+      top: 36px; left: 0; right: 0;
+      height: 1px;
+      background: var(--border);
+      z-index: 0;
+    }
+    .process-line-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--accent-subtle) 100%);
+      width: 0;
+      transition: width 1.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .process-line-fill.visible { width: 100%; }
+
+    .process-step {
+      position: relative;
+      z-index: 1;
+      padding: 0 32px 0 0;
+    }
+
+    .step-dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      border: 1px solid var(--accent);
+      background: var(--bg-primary);
+      margin-bottom: 32px;
+      position: relative;
+      transition: background var(--transition-med);
+    }
+    .process-step:hover .step-dot { background: var(--accent); }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 0.2em;
+      margin-bottom: 12px;
+    }
+
+    .step-name {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 300;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+      line-height: 1.1;
+    }
+
+    .step-desc {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      letter-spacing: 0.02em;
+    }
+
+    /* =============================================
+       ABOUT SECTION
+    ============================================= */
+    #about {
+      background: var(--bg-secondary);
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .about-body {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.8;
+      letter-spacing: 0.02em;
+      margin-bottom: 20px;
+    }
+
+    .about-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      margin-top: 12px;
+      margin-bottom: 8px;
+    }
+
+    .about-phone {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      margin-top: 20px;
+      transition: color var(--transition-fast);
+    }
+    .about-phone:hover { color: var(--text-primary); }
+
+    /* Abstract CAD visual */
+    .about-visual {
+      aspect-ratio: 4/3;
+      background: var(--surface);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .about-visual svg {
+      width: 100%; height: 100%;
+      opacity: 0.7;
+    }
+    .about-visual::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    /* =============================================
+       CONTACT SECTION
+    ============================================= */
+    #contact {
+      background: var(--bg-primary);
+      text-align: center;
+      padding: 140px 48px;
+      border-top: 1px solid var(--border);
+    }
+
+    .contact-headline {
+      font-family: var(--font-display);
+      font-size: clamp(42px, 5.5vw, 80px);
+      font-weight: 300;
+      line-height: 1.1;
+      color: var(--text-primary);
+      margin-bottom: 20px;
+    }
+    .contact-headline em { font-style: italic; color: var(--accent); }
+
+    .contact-sub {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-secondary);
+      letter-spacing: 0.08em;
+      margin-bottom: 60px;
+      max-width: 480px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .contact-ctas {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 64px;
+    }
+
+    .contact-socials {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.14em;
+    }
+    .contact-socials a {
+      color: var(--text-secondary);
+      transition: color var(--transition-fast);
+      text-transform: uppercase;
+    }
+    .contact-socials a:hover { color: var(--accent); }
+    .contact-socials .sep { color: var(--text-muted); }
+
+    /* =============================================
+       FOOTER
+    ============================================= */
+    footer {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+      padding: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+
+    .footer-logo {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 300;
+      letter-spacing: 0.2em;
+      color: var(--text-primary);
+    }
+
+    .footer-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      line-height: 1.8;
+      text-align: center;
+    }
+
+    .footer-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .footer-copy {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+    }
+
+    .footer-rating {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+    }
+
+    /* =============================================
+       DIVIDER LINE
+    ============================================= */
+    .h-rule {
+      width: 100%;
+      height: 1px;
+      background: var(--border);
+      margin: 0;
+    }
+
+    /* =============================================
+       RESPONSIVE — MOBILE
+    ============================================= */
+    @media (max-width: 768px) {
+      body { cursor: auto; }
+      #cursor-dot, #cursor-ring { display: none; }
+
+      #nav { padding: 0 24px; }
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .mobile-nav { display: flex; }
+
+      section { padding: 80px 24px; }
+
+      #hero { padding: 100px 24px 80px; }
+      .hero-headline { font-size: clamp(48px, 12vw, 72px); }
+
+      .services-grid { grid-template-columns: 1fr; }
+
+      .process-steps {
+        grid-template-columns: 1fr;
+        gap: 48px;
+      }
+      .process-line { display: none; }
+      .process-step { padding: 0; }
+
+      .about-grid {
+        grid-template-columns: 1fr;
+        gap: 48px;
+      }
+      .about-visual { order: -1; }
+
+      #contact { padding: 80px 24px; }
+
+      footer {
+        padding: 36px 24px;
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: left;
+      }
+      .footer-right { align-items: flex-start; }
+    }
+
+    @media (max-width: 480px) {
+      .hero-ctas { flex-direction: column; }
+      .contact-ctas { flex-direction: column; align-items: stretch; }
+      .btn-outline, .btn-accent { text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom Cursor -->
+  <div id="cursor-dot"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- Mobile Nav Overlay -->
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+    <a href="#services" onclick="closeMobileNav()">Services</a>
+    <a href="#work" onclick="closeMobileNav()">Work</a>
+    <a href="#about" onclick="closeMobileNav()">About</a>
+    <a href="#contact" onclick="closeMobileNav()">Contact</a>
+  </nav>
+
+  <!-- =============================================
+       NAVIGATION
+  ============================================= -->
+  <header id="nav" role="banner">
+    <a href="#hero" class="nav-logo" aria-label="Resolved Studio home">
+      <span class="wordmark">RESOLVED</span>
+      <span class="sub">STUDIO</span>
+    </a>
+    <ul class="nav-links" role="list">
+      <li><a href="#services">Services</a></li>
+      <li><a href="#process">Work</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger" aria-label="Toggle navigation" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <!-- =============================================
+       HERO
+  ============================================= -->
+  <section id="hero" aria-label="Hero">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+
+    <div class="hero-content">
+      <p class="hero-eyebrow fade-up">Gold Coast, Australia</p>
+      <h1 class="hero-headline fade-up" style="transition-delay:0.1s">
+        Design that is<br /><em>beautifully resolved.</em>
+      </h1>
+      <p class="hero-sub fade-up" style="transition-delay:0.2s">
+        Industrial Design &amp; Product Development — Gold Coast, Australia
+      </p>
+      <div class="hero-ctas fade-up" style="transition-delay:0.3s">
+        <a href="#process" class="btn-outline">View Our Work</a>
+        <a href="#contact" class="btn-accent">Start a Project →</a>
+      </div>
+    </div>
+
+    <!-- Ticker -->
+    <div class="ticker-wrap" aria-hidden="true">
+      <div class="ticker-track">
+        <!-- Repeated twice for seamless loop -->
+        <span class="ticker-item">INDUSTRIAL DESIGN<span>·</span></span>
+        <span class="ticker-item">PRODUCT DEVELOPMENT<span>·</span></span>
+        <span class="ticker-item">3D CAD<span>·</span></span>
+        <span class="ticker-item">MANUFACTURING SUPPORT<span>·</span></span>
+        <span class="ticker-item">GOLD COAST AU<span>·</span></span>
+        <span class="ticker-item">PROTOTYPING<span>·</span></span>
+        <span class="ticker-item">LASER CUTTING<span>·</span></span>
+        <span class="ticker-item">METAL FABRICATION<span>·</span></span>
+        <span class="ticker-item">INDUSTRIAL DESIGN<span>·</span></span>
+        <span class="ticker-item">PRODUCT DEVELOPMENT<span>·</span></span>
+        <span class="ticker-item">3D CAD<span>·</span></span>
+        <span class="ticker-item">MANUFACTURING SUPPORT<span>·</span></span>
+        <span class="ticker-item">GOLD COAST AU<span>·</span></span>
+        <span class="ticker-item">PROTOTYPING<span>·</span></span>
+        <span class="ticker-item">LASER CUTTING<span>·</span></span>
+        <span class="ticker-item">METAL FABRICATION<span>·</span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       SERVICES
+  ============================================= -->
+  <section id="services" aria-labelledby="services-heading">
+    <p class="section-label fade-up">What We Resolve</p>
+    <h2 id="services-heading" class="section-headline fade-up" style="transition-delay:0.1s">
+      Our Services
+    </h2>
+
+    <div class="services-grid">
+      <!-- 14 service cards -->
+      <div class="service-card fade-up">
+        <p class="service-num">01</p>
+        <h3 class="service-name">Industrial Design</h3>
+        <p class="service-desc">Purposeful form-making from concept to production-ready.</p>
+      </div>
+      <div class="service-card fade-up" style="transition-delay:0.08s">
+        <p class="service-num">02</p>
+        <h3 class="service-name">Product Design</h3>
+        <p class="service-desc">End-to-end product development with user-centred thinking.</p>
+      </div>
+      <div class="service-card fade-up" style="transition-delay:0.16s">
+        <p class="service-num">03</p>
+        <h3 class="service-name">3D CAD / SolidWorks</h3>
+        <p class="service-desc">Precision parametric modelling for manufacture.</p>
+      </div>
+      <div class="service-card fade-up" style="transition-delay:0.24s">
+        <p class="service-num">04</p>
+        <h3 class="service-name">3D Modelling</h3>
+        <p class="service-desc">Visualisation and conceptual geometry for any stage.</p>
+      </div>
+      <div class="service-card fade-up" style="transition-delay:0.32s">
+        <p class="service-num">05</p>
+        <h3 class="service-name">3D Printing</h3>
+        <p class="service-desc">Rapid prototyping to validate form, fit and function.</p>
+      </div>
+      <div class="service-card fade-up" style="transition-delay:0.40s">
+        <p class="service-num">06</p>
+        <h3 class="service-name">Laser Cutting</h3>
+        <p class="service-desc">Precise material cutting for prototypes and production.</p>
+      </div>
+      <div class="service-card fade-up" style="transition-delay:0.48s">
+        <p class="service-num">07</p>
+        <h3 class="service-name">Metal Fabrication</h3>
+        <p class="service-desc">Structural and aesthetic metalwork for real-world applications.</p>
+      </div>
+      <div class="service-card fade-up" style="transition-delay:0.56s">
+        <p class="service-num">08</p>
+        <h3 class="service-name">Graphic Design</h3>
+        <p class="service-desc">Visual identity systems that work across every touchpoint.</p>
+      </div>
+      <div class="service-card fade-up" style="transition-delay:0.64s">
+        <p class="service-num">09</p>
+        <h3 class="service-name">Logo Design</h3>
+        <p class="service-desc">Marks built to last — not to trend.</p>
+      </div>
+      <div class="service-card fade-up" style="transition-delay:0.72s">
+        <p class="service-num">10</p>
+        <h3 class="service-name">Design Consultancy</h3>
+        <p class="service-desc">Strategic design advice at any stage of development.</p>
+      </div>
+      <div class="service-card fade-up" style="transition-delay:0.80s">
+        <p class="service-num">11</p>
+        <h3 class="service-name">Manufacturing Support</h3>
+        <p class="service-desc">Bridging design and production with factory-ready documentation.</p>
+      </div>
+      <div class="service-card fade-up" style="transition-delay:0.88s">
+        <p class="service-num">12</p>
+        <h3 class="service-name">Product Engineering</h3>
+        <p class="service-desc">Functional engineering that doesn't compromise the design.</p>
+      </div>
+      <div class="service-card fade-up" style="transition-delay:0.96s">
+        <p class="service-num">13</p>
+        <h3 class="service-name">Research &amp; Development</h3>
+        <p class="service-desc">Systematic exploration to de-risk new product ventures.</p>
+      </div>
+      <div class="service-card fade-up" style="transition-delay:1.04s">
+        <p class="service-num">14</p>
+        <h3 class="service-name">Prototyping</h3>
+        <p class="service-desc">Physical and digital models that prove the concept.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       PROCESS
+  ============================================= -->
+  <section id="process" aria-labelledby="process-heading">
+    <p class="section-label fade-up">How We Work</p>
+    <h2 id="process-heading" class="section-headline fade-up" style="transition-delay:0.1s">
+      The Process
+    </h2>
+
+    <div class="process-steps">
+      <!-- Animated connecting line -->
+      <div class="process-line" aria-hidden="true">
+        <div class="process-line-fill" id="processLineFill"></div>
+      </div>
+
+      <div class="process-step fade-up" style="transition-delay:0.1s">
+        <div class="step-dot"></div>
+        <p class="step-num">01</p>
+        <h3 class="step-name">Discover</h3>
+        <p class="step-desc">We immerse ourselves in the brief, the market, and the user. Nothing is assumed — everything is interrogated until the real problem is clear.</p>
+      </div>
+      <div class="process-step fade-up" style="transition-delay:0.2s">
+        <div class="step-dot"></div>
+        <p class="step-num">02</p>
+        <h3 class="step-name">Define</h3>
+        <p class="step-desc">We resolve the problem into a clear, singular design direction. Ambiguity is eliminated. The path forward is precise and purposeful.</p>
+      </div>
+      <div class="process-step fade-up" style="transition-delay:0.3s">
+        <div class="step-dot"></div>
+        <p class="step-num">03</p>
+        <h3 class="step-name">Develop</h3>
+        <p class="step-desc">CAD, prototyping, iteration, refinement. Every detail is tested against the brief until form and function are completely resolved.</p>
+      </div>
+      <div class="process-step fade-up" style="transition-delay:0.4s">
+        <div class="step-dot"></div>
+        <p class="step-num">04</p>
+        <h3 class="step-name">Deliver</h3>
+        <p class="step-desc">Production-ready files, manufacturing support, and launch guidance. The work is finished — completely and confidently resolved.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       ABOUT
+  ============================================= -->
+  <section id="about" aria-labelledby="about-heading" style="padding-top:120px;padding-bottom:120px;">
+    <div class="about-grid">
+      <!-- Left: Text -->
+      <div>
+        <p class="section-label fade-up">About</p>
+        <h2 id="about-heading" class="section-headline fade-up" style="transition-delay:0.1s; margin-bottom:32px">
+          The Studio
+        </h2>
+        <p class="about-body fade-up" style="transition-delay:0.2s">
+          Resolved Studio is a Gold Coast-based design consultancy specialising in industrial design, product development, and manufacturing support. We work with startups, established brands, and inventors to transform ideas into compelling physical products.
+        </p>
+        <p class="about-body fade-up" style="transition-delay:0.3s">
+          Led by Giles Wilson, every project is approached with rigorous thinking, honest craft, and a commitment to solutions that are beautifully — and completely — resolved.
+        </p>
+        <div class="fade-up" style="transition-delay:0.4s">
+          <span class="about-pill">📍 Southport QLD 4215, Australia</span>
+        </div>
+        <a href="tel:0411368187" class="about-phone fade-up" style="transition-delay:0.5s">
+          0411 368 187
+        </a>
+      </div>
+
+      <!-- Right: Abstract CAD visual -->
+      <div class="about-visual fade-up" style="transition-delay:0.25s" aria-hidden="true">
+        <svg viewBox="0 0 480 360" xmlns="http://www.w3.org/2000/svg" fill="none">
+          <!-- Technical drawing / CAD aesthetic in gold on dark -->
+          <!-- Outer frame -->
+          <rect x="40" y="30" width="400" height="300" stroke="#C8A96E" stroke-width="0.5" opacity="0.4"/>
+          <!-- Inner rectangle -->
+          <rect x="100" y="80" width="280" height="200" stroke="#C8A96E" stroke-width="0.5" opacity="0.6"/>
+          <!-- Center cross -->
+          <line x1="240" y1="30" x2="240" y2="330" stroke="#C8A96E" stroke-width="0.4" stroke-dasharray="4 8" opacity="0.3"/>
+          <line x1="40" y1="180" x2="440" y2="180" stroke="#C8A96E" stroke-width="0.4" stroke-dasharray="4 8" opacity="0.3"/>
+          <!-- Diagonal construction lines -->
+          <line x1="40" y1="30" x2="440" y2="330" stroke="#C8A96E" stroke-width="0.3" opacity="0.2"/>
+          <line x1="440" y1="30" x2="40" y2="330" stroke="#C8A96E" stroke-width="0.3" opacity="0.2"/>
+          <!-- Inner circle -->
+          <circle cx="240" cy="180" r="80" stroke="#C8A96E" stroke-width="0.5" opacity="0.5"/>
+          <circle cx="240" cy="180" r="40" stroke="#C8A96E" stroke-width="0.5" opacity="0.35"/>
+          <circle cx="240" cy="180" r="6" fill="#C8A96E" opacity="0.6"/>
+          <!-- Corner marks -->
+          <line x1="100" y1="80" x2="120" y2="80" stroke="#C8A96E" stroke-width="1" opacity="0.8"/>
+          <line x1="100" y1="80" x2="100" y2="100" stroke="#C8A96E" stroke-width="1" opacity="0.8"/>
+          <line x1="380" y1="80" x2="360" y2="80" stroke="#C8A96E" stroke-width="1" opacity="0.8"/>
+          <line x1="380" y1="80" x2="380" y2="100" stroke="#C8A96E" stroke-width="1" opacity="0.8"/>
+          <line x1="100" y1="280" x2="120" y2="280" stroke="#C8A96E" stroke-width="1" opacity="0.8"/>
+          <line x1="100" y1="280" x2="100" y2="260" stroke="#C8A96E" stroke-width="1" opacity="0.8"/>
+          <line x1="380" y1="280" x2="360" y2="280" stroke="#C8A96E" stroke-width="1" opacity="0.8"/>
+          <line x1="380" y1="280" x2="380" y2="260" stroke="#C8A96E" stroke-width="1" opacity="0.8"/>
+          <!-- Dimension lines -->
+          <line x1="40" y1="340" x2="440" y2="340" stroke="#8B7355" stroke-width="0.4" opacity="0.5"/>
+          <line x1="40" y1="335" x2="40" y2="345" stroke="#8B7355" stroke-width="0.4" opacity="0.5"/>
+          <line x1="440" y1="335" x2="440" y2="345" stroke="#8B7355" stroke-width="0.4" opacity="0.5"/>
+          <line x1="450" y1="30" x2="450" y2="330" stroke="#8B7355" stroke-width="0.4" opacity="0.5"/>
+          <line x1="445" y1="30" x2="455" y2="30" stroke="#8B7355" stroke-width="0.4" opacity="0.5"/>
+          <line x1="445" y1="330" x2="455" y2="330" stroke="#8B7355" stroke-width="0.4" opacity="0.5"/>
+          <!-- Label text -->
+          <text x="230" y="358" font-family="DM Mono, monospace" font-size="8" fill="#8B7355" opacity="0.6" text-anchor="middle">RESOLVED STUDIO — RSLVD.COM.AU</text>
+          <!-- Isometric cube suggestion -->
+          <polygon points="240,110 290,140 290,200 240,230 190,200 190,140" stroke="#C8A96E" stroke-width="0.6" fill="none" opacity="0.35"/>
+          <line x1="240" y1="110" x2="240" y2="170" stroke="#C8A96E" stroke-width="0.4" opacity="0.25"/>
+          <line x1="290" y1="140" x2="240" y2="170" stroke="#C8A96E" stroke-width="0.4" opacity="0.25"/>
+          <line x1="190" y1="140" x2="240" y2="170" stroke="#C8A96E" stroke-width="0.4" opacity="0.25"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       CONTACT
+  ============================================= -->
+  <section id="contact" aria-labelledby="contact-heading">
+    <p class="section-label fade-up" style="justify-content:center">Get In Touch</p>
+    <h2 id="contact-heading" class="contact-headline fade-up" style="transition-delay:0.1s">
+      Let's build something<br /><em>resolved.</em>
+    </h2>
+    <p class="contact-sub fade-up" style="transition-delay:0.2s">
+      Whether you have a brief ready or just an idea — we'd love to hear from you.
+    </p>
+    <div class="contact-ctas fade-up" style="transition-delay:0.3s">
+      <a href="mailto:hello@rslvd.com.au" class="btn-accent">Send an Email</a>
+      <a href="tel:0411368187" class="btn-outline">Call the Studio</a>
+    </div>
+    <div class="contact-socials fade-up" style="transition-delay:0.4s">
+      <a href="https://instagram.com/resolvedstudio" target="_blank" rel="noopener">Instagram</a>
+      <span class="sep">·</span>
+      <a href="https://linkedin.com" target="_blank" rel="noopener">LinkedIn</a>
+      <span class="sep">·</span>
+      <a href="https://rslvd.com.au" target="_blank" rel="noopener">rslvd.com.au</a>
+    </div>
+  </section>
+
+  <!-- =============================================
+       FOOTER
+  ============================================= -->
+  <footer role="contentinfo">
+    <div class="footer-logo">RESOLVED STUDIO</div>
+    <div class="footer-meta">
+      34 Golden Cres, Southport QLD 4215<br />
+      ABN — Gold Coast, Australia
+    </div>
+    <div class="footer-right">
+      <span class="footer-copy">© 2025 Resolved Studio. All rights reserved.</span>
+      <span class="footer-rating">★ 5.0 on Google</span>
+    </div>
+  </footer>
+
+  <!-- =============================================
+       JAVASCRIPT
+  ============================================= -->
+  <script>
+    /* ---- Custom Cursor ---- */
+    const dot  = document.getElementById('cursor-dot');
+    const ring = document.getElementById('cursor-ring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      dot.style.left  = mx + 'px';
+      dot.style.top   = my + 'px';
+    });
+
+    (function animateRing() {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px';
+      ring.style.top  = ry + 'px';
+      requestAnimationFrame(animateRing);
+    })();
+
+    /* ---- Nav scroll effect ---- */
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 40);
+    }, { passive: true });
+
+    /* ---- Mobile hamburger ---- */
+    const hamburger  = document.getElementById('hamburger');
+    const mobileNav  = document.getElementById('mobileNav');
+
+    hamburger.addEventListener('click', () => {
+      const open = hamburger.classList.toggle('open');
+      mobileNav.classList.toggle('open', open);
+      hamburger.setAttribute('aria-expanded', open);
+      document.body.style.overflow = open ? 'hidden' : '';
+    });
+
+    function closeMobileNav() {
+      hamburger.classList.remove('open');
+      mobileNav.classList.remove('open');
+      hamburger.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+    }
+
+    /* ---- Intersection Observer — fade-up ---- */
+    const fadeEls = document.querySelectorAll('.fade-up');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    fadeEls.forEach(el => observer.observe(el));
+
+    /* Trigger hero elements immediately */
+    document.querySelectorAll('#hero .fade-up').forEach(el => {
+      setTimeout(() => el.classList.add('visible'), 100);
+    });
+
+    /* ---- Process line fill on scroll ---- */
+    const lineFill = document.getElementById('processLineFill');
+    const lineObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          lineFill.classList.add('visible');
+          lineObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.3 });
+    if (lineFill) lineObserver.observe(lineFill.parentElement);
+
+    /* ---- Hero Canvas — Animated Geometric Mesh ---- */
+    (function initCanvas() {
+      const canvas = document.getElementById('hero-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      let W, H, nodes = [], animId;
+      const NODE_COUNT = 48;
+      const MAX_DIST = 160;
+      const ACCENT = 'rgba(200,169,110,';
+
+      function resize() {
+        W = canvas.width  = canvas.offsetWidth;
+        H = canvas.height = canvas.offsetHeight;
+      }
+
+      function createNodes() {
+        nodes = [];
+        for (let i = 0; i < NODE_COUNT; i++) {
+          nodes.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            vx: (Math.random() - 0.5) * 0.3,
+            vy: (Math.random() - 0.5) * 0.3,
+          });
+        }
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+
+        // Update positions
+        nodes.forEach(n => {
+          n.x += n.vx;
+          n.y += n.vy;
+          if (n.x < 0 || n.x > W) n.vx *= -1;
+          if (n.y < 0 || n.y > H) n.vy *= -1;
+        });
+
+        // Draw edges
+        for (let i = 0; i < nodes.length; i++) {
+          for (let j = i + 1; j < nodes.length; j++) {
+            const dx = nodes[i].x - nodes[j].x;
+            const dy = nodes[i].y - nodes[j].y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < MAX_DIST) {
+              const alpha = (1 - dist / MAX_DIST) * 0.5;
+              ctx.beginPath();
+              ctx.moveTo(nodes[i].x, nodes[i].y);
+              ctx.lineTo(nodes[j].x, nodes[j].y);
+              ctx.strokeStyle = ACCENT + alpha + ')';
+              ctx.lineWidth = 0.6;
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Draw nodes
+        nodes.forEach(n => {
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 1.5, 0, Math.PI * 2);
+          ctx.fillStyle = ACCENT + '0.6)';
+          ctx.fill();
+        });
+
+        animId = requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', () => {
+        resize();
+        createNodes();
+      });
+
+      resize();
+      createNodes();
+      draw();
+    })();
+  </script>
+</body>
+</html>
